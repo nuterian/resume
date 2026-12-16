@@ -1,5 +1,6 @@
 ---
 import type { Resume } from '../data/schema';
+import Sep from './Sep.astro';
 
 interface Props {
   job: Resume['experience'][number];
@@ -14,7 +15,13 @@ const orgParts = job.company.split(/\s+·\s+/);
 
 <article class="entry job">
   <div class="entry-head">
-    <h3 class="seq">{orgParts.map((part) => <span class="org">{part}</span>)}<span class="role">{job.role}</span></h3>
+    <h3 class="seq">
+      <span class="run"
+        >{orgParts.map((part, i) => <>{i > 0 && <wbr />}<span class="org">{i > 0 && <Sep />}{part}</span></>)}<wbr /><span
+          class="role"><Sep />{job.role}</span
+        ></span
+      >
+    </h3>
     <span class="when">{job.period}</span>
   </div>
   {

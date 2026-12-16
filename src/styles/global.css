@@ -25,8 +25,8 @@
   --accent-deep: #8e0013;
   --rule: #e8e4de;
 
-  --serif: 'Fraunces Variable', 'Fraunces', Georgia, serif;
-  --sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --serif: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --sans: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
 
   /* ── Type scale ──────────────────────────────────────────
      Every size on the page is one of these. */
@@ -111,41 +111,72 @@ a:hover {
 }
 
 /* ── The mark, in its two uses ─────────────────────────── */
-.seq > *::before,
+.sep::before,
 .bullets li::before {
-  content: '';
+  content: "";
   display: inline-block;
   width: var(--mark);
   height: var(--mark);
   background: var(--accent);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   /* Raise the mark's bottom edge so its centre lands on the x-height
-     midline of this element's own font. */
+     midline of the surrounding text's font. */
   vertical-align: calc(var(--xh) * 0.5em - var(--mark) / 2);
 }
 
+/* A separator is real text, " · ", on the same baseline as the words, so
+   the PDF's text layer and copy and paste read "A · B" in order. The text
+   is transparent and set in Inter 400, whose space is 0.28125em and middle
+   dot 0.2880859375em wide; word-spacing tops each space up so the three
+   characters are exactly one separator wide at any font size. The mark is
+   drawn in the middle of it and takes up no width of its own. */
+.sep {
+  white-space: pre;
+  font-family: var(--sans);
+  font-style: normal;
+  font-weight: 400;
+  font-variation-settings: normal;
+  font-variant: normal;
+  font-feature-settings: normal;
+  font-kerning: none;
+  letter-spacing: 0;
+  word-spacing: calc(var(--sep-w) / 2 - 0.42529296875em);
+  color: transparent;
+}
+
+.sep::before {
+  margin-inline: var(--mark-gap) calc(-1 * (var(--mark-gap) + var(--mark)));
+}
+
 /* A sequence: items separated by marks, e.g. A ◆ B ◆ C.
-   Every item carries a mark in a hanging indent, and the whole row is
-   shifted left by one separator and clipped there. So whichever item
-   starts a line, the first or one that wrapped, has its mark cut off,
-   and no line ever begins with a stray diamond. A long item that wraps
-   inside itself keeps its text on the same left edge. */
+   Each item after the first starts with its separator, and the run of
+   items is shifted left by one separator width inside a box that clips
+   its left edge. So whichever item starts a line, the first or one that
+   wrapped, has its separator cut off, and no line ever begins with a
+   stray diamond. Lines break only between items (at the <wbr>s), never
+   inside one.
+   overflow-x: clip rather than clip-path: a clip-path would make the
+   browser paint the sequence after the rest of the page, which scrambles
+   the reading order of the PDF's text. */
 .seq {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  padding: 0;
-  list-style: none;
+  overflow-x: clip;
+  /* 5pt of room either side for hover and focus rings; the left edge
+     still falls inside the separator's leading gap, so its mark is cut. */
+  margin-inline: -5pt;
+  padding-inline: 5pt;
+}
+
+.seq > .run {
+  display: block;
   margin-inline-start: calc(-1 * var(--sep-w));
-  clip-path: inset(-1em -1em -1em calc(var(--sep-w) - var(--mark-gap) + 1pt));
 }
 
-.seq > * {
+.run > * {
+  white-space: nowrap;
+}
+
+.run > :first-child {
   padding-inline-start: var(--sep-w);
-}
-
-.seq > *::before {
-  margin-inline: calc(-1 * var(--indent)) var(--mark-gap);
 }
 
 /* Bullets: the same mark, hanging at the column's left edge. */
@@ -160,6 +191,7 @@ a:hover {
 }
 
 .bullets li::before {
+  content: "";
   margin-inline: calc(-1 * var(--indent)) var(--mark-gap);
 }
 
@@ -189,7 +221,7 @@ a:hover {
   /* Display optical size: finer hairlines and a tighter fit than the text
      cut, which is what makes a large serif name look drawn rather than
      scaled up. */
-  font-variation-settings: 'opsz' 132;
+  font-variation-settings: "opsz" 132;
   letter-spacing: -0.006em;
   line-height: 1.05;
   color: var(--accent-deep);
@@ -207,23 +239,15 @@ a:hover {
 
 .contacts {
   /* A plain right-aligned list beside the name; it only becomes a
-     sequence when the masthead stacks on a phone. */
-  display: block;
-  margin: 0;
-  clip-path: none;
+     line of separated links when the masthead stacks on a phone. */
+  padding: 0;
+  list-style: none;
   text-align: right;
   white-space: nowrap;
 }
 
-.contacts > li {
-  padding: 0;
-}
-
-.contacts > li::before {
-  display: none;
-}
-
-.contact-site {
+.contacts .sep,
+.contacts > .contact-site {
   display: none;
 }
 
@@ -247,7 +271,7 @@ section > h2 {
   font-family: var(--serif);
   font-size: var(--fs-label);
   font-weight: 620;
-  font-variation-settings: 'opsz' 28;
+  font-variation-settings: "opsz" 28;
   color: var(--accent);
   line-height: 1.3;
   text-wrap: balance;
@@ -269,7 +293,7 @@ section > h2 {
   font-weight: 380;
   /* Text optical size: sturdier stems and slightly looser fit, so the serif
      holds up at reading size instead of thinning out. */
-  font-variation-settings: 'opsz' 11;
+  font-variation-settings: "opsz" 11;
   line-height: 1.55;
   color: var(--ink-muted);
 }
@@ -297,14 +321,14 @@ section > h2 {
 
 .job .org {
   font-size: var(--fs-org);
-  font-variation-settings: 'opsz' 22;
+  font-variation-settings: "opsz" 22;
   letter-spacing: -0.008em;
 }
 
 .edu .org,
 .honor .org {
   font-size: var(--fs-entry);
-  font-variation-settings: 'opsz' 14;
+  font-variation-settings: "opsz" 14;
 }
 
 .role {
@@ -508,24 +532,19 @@ section > h2 {
     font-size: 19.5pt;
   }
 
-  /* The contacts continue the facts line, at the same line spacing. */
+  /* The links get a line of their own under the facts, at the same line
+     spacing. Two short links always fit, so this line never wraps. */
   .contacts {
-    display: flex;
-    margin-inline-start: calc(-1 * var(--sep-w));
-    clip-path: inset(-1em -1em -1em calc(var(--sep-w) - var(--mark-gap) + 1pt));
     text-align: left;
   }
 
   .contacts > li {
-    padding-inline-start: var(--sep-w);
+    display: inline;
   }
 
-  .contacts > li::before {
-    display: inline-block;
-  }
-
-  .contact-site {
-    display: block;
+  .contacts .sep,
+  .contacts > .contact-site {
+    display: inline;
   }
 
   .fact-site {
@@ -589,8 +608,7 @@ section > h2 {
     background: #fff;
   }
 
-  .pdf-link,
-  .contact-site {
+  .pdf-link {
     display: none;
   }
 }
@@ -683,7 +701,7 @@ section > h2 {
   }
 
   .masthead::after {
-    content: '';
+    content: "";
     position: absolute;
     left: 0;
     right: 0;

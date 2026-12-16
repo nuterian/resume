@@ -1,0 +1,10 @@
+---
+// The separator between items in a sequence. It is real text, " · ", laid
+// out on the same baseline as the words around it, so the PDF's text layer,
+// copy and paste, and anything else that reads the page get "A · B" in
+// reading order. CSS makes the text transparent, sizes it to exactly the
+// gap between items, and draws the red diamond in it (see .sep in
+// global.css). Screen readers hear a pause; the dot is hidden from them.
+---
+
+<span class="sep">{' '}<span aria-hidden="true">·</span>{' '}</span>

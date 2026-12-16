@@ -4,6 +4,7 @@ import '@fontsource-variable/fraunces/opsz.css';
 import '../styles/global.css';
 import Section from '../components/Section.astro';
 import Job from '../components/Job.astro';
+import Sep from '../components/Sep.astro';
 import { resume } from '../data/resume';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -102,16 +103,20 @@ const jsonLd = {
         <div class="identity">
           <h1><strong>{firstName}</strong> {restName.join(' ')}</h1>
           <p class="facts seq">
-            <span>{resume.title}</span><span>{resume.location}</span><span class="fact-site"
-              ><a href={resume.website.href}>{resume.website.label}</a></span
+            <span class="run"
+              ><span>{resume.title}</span><wbr /><span><Sep />{resume.location}</span><wbr /><span class="fact-site"
+                ><Sep /><a href={resume.website.href}>{resume.website.label}</a></span
+              ></span
             >
           </p>
         </div>
         {/* On a phone the masthead stacks, and the links regroup into a row of
             their own: the site moves down beside the contacts. */}
-        <ul class="contacts seq">
-          <li class="contact-site"><a href={resume.website.href}>{resume.website.label}</a></li>
-          {resume.contacts.map((contact) => <li><a href={contact.href}>{contact.label}</a></li>)}
+        <ul class="contacts">
+          {/* No whitespace between items: a space would widen the gap. */}
+          <li class="contact-site"><a href={resume.website.href}>{resume.website.label}</a></li>{
+            resume.contacts.map((contact) => <li><Sep /><a href={contact.href}>{contact.label}</a></li>)
+          }
         </ul>
       </header>
 
@@ -130,9 +135,11 @@ const jsonLd = {
               <>
                 <dt>{skillGroup.group}</dt>
                 <dd class="seq">
-                  {skillGroup.items.map((item) => (
-                    <span>{item}</span>
-                  ))}
+                  <span class="run">
+                    {skillGroup.items.map((item, i) => (
+                      <>{i > 0 && <wbr />}<span>{i > 0 && <Sep />}{item}</span></>
+                    ))}
+                  </span>
                 </dd>
               </>
             ))
@@ -145,7 +152,7 @@ const jsonLd = {
           resume.education.map((edu) => (
             <div class="entry edu">
               <div class="entry-head">
-                <h3 class="seq"><span class="org">{edu.degree}</span><span class="role">{edu.school}</span></h3>
+                <h3 class="seq"><span class="run"><span class="org">{edu.degree}</span><wbr /><span class="role"><Sep />{edu.school}</span></span></h3>
                 <span class="when">{edu.period}</span>
               </div>
               {edu.detail && <p class="detail">{edu.detail}</p>}
@@ -160,7 +167,7 @@ const jsonLd = {
             {resume.honors.map((honor) => (
               <div class="entry honor">
                 <h3 class="org">{honor.title}</h3>
-                <p class="meta seq"><span>{honor.subtitle}</span><span>{honor.period}</span></p>
+                <p class="meta seq"><span class="run"><span>{honor.subtitle}</span><wbr /><span><Sep />{honor.period}</span></span></p>
                 <p class="honor-desc">{honor.description}</p>
               </div>
             ))}
