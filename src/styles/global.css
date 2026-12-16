@@ -7,7 +7,7 @@
   --page-w: 8.5in;
   --page-h: 11in;
   --page-pad-x: 0.66in;
-  --page-pad-y: 0.55in;
+  --page-pad-y: 0.5in;
   --rail: 1.32in;
   --rail-gap: 0.3in;
 
@@ -15,21 +15,53 @@
   --sheet: #fffdfa;
   --ink: #221f1c;
   --ink-muted: #55504a;
-  /* Was #97908a, which measured 3.10:1 on paper and failed WCAG AA for the
-     date text. #756e66 measures 4.95:1 and still reads as secondary. */
+  /* #756e66 measures 4.95:1 on the paper: secondary, but passes WCAG AA. */
   --ink-faint: #756e66;
 
-  /* One hue, four steps. Red carries structure (labels, marks, rules),
-     ink carries content, warm gray carries metadata. */
+  /* One hue. Red carries structure and action (the name, section labels,
+     the rule, the marks, links); ink carries content; warm gray carries
+     metadata. */
   --accent: #ba0018;
   --accent-deep: #8e0013;
-  --accent-mid: rgb(186 0 24 / 0.62);
-  --accent-tint: rgb(186 0 24 / 0.14);
   --rule: #e8e4de;
-  --shadow: 0 1px 2px rgb(60 40 30 / 0.08), 0 14px 44px rgb(60 40 30 / 0.14);
 
   --serif: 'Fraunces Variable', 'Fraunces', Georgia, serif;
   --sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* ── Type scale ──────────────────────────────────────────
+     Every size on the page is one of these. */
+  --fs-name: 27pt;
+  --fs-label: 11.5pt; /* section labels */
+  --fs-org: 12.5pt; /* employers */
+  --fs-entry: 10.5pt; /* degrees, honors */
+  --fs-team: 10pt; /* teams within an employer */
+  --fs-lede: 10.25pt; /* the profile paragraph */
+  --fs-body: 9.5pt;
+  --fs-meta: 8.5pt; /* dates and other metadata */
+
+  /* ── Spacing scale ───────────────────────────────────────
+     Four steps, and each step means one thing. Things that
+     belong together are closer than things that don't, so a
+     gap is always smaller than the gaps around its group. */
+  --sp-1: 2pt; /* a title and its own subline */
+  --sp-2: 4pt; /* a heading and its content; item to item in a list */
+  --sp-3: 8pt; /* sibling entries; a label and its content when stacked */
+  --sp-4: 12pt; /* employer to employer; either side of every rule */
+
+  /* ── The mark ────────────────────────────────────────────
+     One red diamond, drawn in CSS rather than set as a ◆ glyph,
+     so its size and position don't depend on a font's idea of
+     where that glyph sits. It is centred on the x-height of the
+     text it introduces (the middle of the lowercase letters,
+     which is where the eye reads the middle of a line), with
+     equal space either side of it. */
+  --mark: 4pt;
+  --mark-gap: 6pt;
+  --sep-w: calc(var(--mark) + 2 * var(--mark-gap));
+  --indent: calc(var(--mark) + var(--mark-gap));
+  /* x-height as a fraction of the em, measured from the font files.
+     Inter: 1118/2048. Fraunces: 964/2000. */
+  --xh: 0.546;
 }
 
 * {
@@ -43,8 +75,8 @@ html {
 
 body {
   font-family: var(--sans);
-  font-size: 9.5pt;
-  line-height: 1.45;
+  font-size: var(--fs-body);
+  line-height: 1.42;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -52,15 +84,83 @@ body {
   font-kerning: normal;
 }
 
+h1,
+h2,
+.org,
+.summary p {
+  --xh: 0.482;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
 a {
   color: var(--accent);
   text-decoration: none;
-  border-radius: 2px;
+  border-radius: 1.5pt;
 }
 
+/* The highlight bleeds past the text with a shadow instead of padding,
+   so a link sits exactly on the same left edge as the text around it. */
 a:hover {
   background: var(--accent);
+  box-shadow: 0 0 0 2pt var(--accent);
   color: #fff;
+}
+
+/* ── The mark, in its two uses ─────────────────────────── */
+.seq > *::before,
+.bullets li::before {
+  content: '';
+  display: inline-block;
+  width: var(--mark);
+  height: var(--mark);
+  background: var(--accent);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  /* Raise the mark's bottom edge so its centre lands on the x-height
+     midline of this element's own font. */
+  vertical-align: calc(var(--xh) * 0.5em - var(--mark) / 2);
+}
+
+/* A sequence: items separated by marks, e.g. A ◆ B ◆ C.
+   Every item carries a mark in a hanging indent, and the whole row is
+   shifted left by one separator and clipped there. So whichever item
+   starts a line, the first or one that wrapped, has its mark cut off,
+   and no line ever begins with a stray diamond. A long item that wraps
+   inside itself keeps its text on the same left edge. */
+.seq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding: 0;
+  list-style: none;
+  margin-inline-start: calc(-1 * var(--sep-w));
+  clip-path: inset(-1em -1em -1em calc(var(--sep-w) - var(--mark-gap) + 1pt));
+}
+
+.seq > * {
+  padding-inline-start: var(--sep-w);
+}
+
+.seq > *::before {
+  margin-inline: calc(-1 * var(--indent)) var(--mark-gap);
+}
+
+/* Bullets: the same mark, hanging at the column's left edge. */
+.bullets {
+  padding: 0;
+  list-style: none;
+}
+
+.bullets li {
+  padding-inline-start: var(--indent);
+  color: var(--ink-muted);
+}
+
+.bullets li::before {
+  margin-inline: calc(-1 * var(--indent)) var(--mark-gap);
 }
 
 /* ── The sheet ─────────────────────────────────────────── */
@@ -71,19 +171,20 @@ a:hover {
   flex-direction: column;
 }
 
-/* ── Header ────────────────────────────────────────────── */
+/* ── Masthead ──────────────────────────────────────────── */
 .masthead {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 1rem;
-  padding-bottom: 12pt;
+  /* The contacts sit on the same baseline as the facts line. */
+  align-items: last baseline;
+  column-gap: var(--sp-4);
+  padding-bottom: var(--sp-4);
   border-bottom: 2pt solid var(--accent);
 }
 
 .masthead h1 {
   font-family: var(--serif);
-  font-size: 27pt;
+  font-size: var(--fs-name);
   font-weight: 340;
   /* Display optical size: finer hairlines and a tighter fit than the text
      cut, which is what makes a large serif name look drawn rather than
@@ -99,55 +200,41 @@ a:hover {
   font-weight: 680;
 }
 
-.masthead .role {
-  margin-top: 5pt;
-  font-size: 8pt;
-  font-weight: 550;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
+.facts {
+  margin-top: var(--sp-2);
   color: var(--ink-muted);
-  white-space: nowrap;
-}
-
-.masthead .role .sep {
-  color: var(--accent);
-  margin: 0 0.6em;
-  letter-spacing: 0;
-}
-
-/* Inherits the uppercase metadata treatment of the line it sits in, and
-   only picks up the accent on hover so it does not compete with the name. */
-.role-site {
-  color: inherit;
-  padding: 0 2px;
-  margin-right: -2px;
-}
-
-.role-site:hover {
-  background: var(--accent);
-  color: #fff;
 }
 
 .contacts {
-  list-style: none;
-  padding: 0;
+  /* A plain right-aligned list beside the name; it only becomes a
+     sequence when the masthead stacks on a phone. */
+  display: block;
+  margin: 0;
+  clip-path: none;
   text-align: right;
-  font-size: 9pt;
-  line-height: 1.7;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.contacts a {
-  padding: 0 3px;
-  margin-right: -3px;
+.contacts > li {
+  padding: 0;
 }
 
-/* ── Label-rail sections ───────────────────────────────── */
+.contacts > li::before {
+  display: none;
+}
+
+.contact-site {
+  display: none;
+}
+
+/* ── Sections: a label rail and a content column ───────── */
 section {
   display: grid;
   grid-template-columns: var(--rail) 1fr;
   column-gap: var(--rail-gap);
-  padding: 9pt 0;
+  /* The label sits on the first baseline of its content. */
+  align-items: baseline;
+  padding-block: var(--sp-4);
   border-bottom: 1px solid var(--rule);
 }
 
@@ -157,24 +244,28 @@ section:last-of-type {
 }
 
 section > h2 {
-  align-self: start;
   font-family: var(--serif);
-  font-size: 11.5pt;
+  font-size: var(--fs-label);
   font-weight: 620;
   font-variation-settings: 'opsz' 28;
   color: var(--accent);
   line-height: 1.3;
-  padding-top: 1pt;
   text-wrap: balance;
 }
 
-.section-body > * + * {
-  margin-top: 9pt;
+.section-body {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--sp-3);
+}
+
+.experience .section-body {
+  row-gap: var(--sp-4);
 }
 
 .summary p {
   font-family: var(--serif);
-  font-size: 10.25pt;
+  font-size: var(--fs-lede);
   font-weight: 380;
   /* Text optical size: sturdier stems and slightly looser fit, so the serif
      holds up at reading size instead of thinning out. */
@@ -183,203 +274,132 @@ section > h2 {
   color: var(--ink-muted);
 }
 
-/* ── Small caps date/meta style (heritage) ─────────────── */
-.when {
-  color: var(--ink-faint);
-  font-size: 7.5pt;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.11em;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'case' 1;
-}
-
-/* ── Experience ────────────────────────────────────────── */
-.job-head {
+/* ── Entries: one pattern for jobs, teams, degrees, honors ─
+   A head row (title, then date on the right), then content. */
+.entry-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 1rem;
+  column-gap: var(--sp-4);
 }
 
-.job-head h3 {
-  font-family: var(--serif);
-  font-size: 12.5pt;
-  font-weight: 600;
-  font-variation-settings: 'opsz' 22;
-  letter-spacing: -0.008em;
+.entry-head > h3,
+.entry-head > h4 {
+  line-height: 1.3;
   text-wrap: balance;
 }
 
-.job-head h3 .role {
+.org {
+  font-family: var(--serif);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.job .org {
+  font-size: var(--fs-org);
+  font-variation-settings: 'opsz' 22;
+  letter-spacing: -0.008em;
+}
+
+.edu .org,
+.honor .org {
+  font-size: var(--fs-entry);
+  font-variation-settings: 'opsz' 14;
+}
+
+.role {
   font-family: var(--sans);
-  font-size: 9.5pt;
-  font-weight: 480;
+  font-size: var(--fs-body);
+  font-weight: 450;
   color: var(--ink-muted);
 }
 
-.job-head h3 .sep {
-  color: var(--accent);
-  font-weight: 400;
-  margin: 0 0.45em;
-}
-
-.job + .job {
-  margin-top: 11pt;
-}
-
-.team {
-  margin-top: 8pt;
-}
-
-.team-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.team-head h4 {
-  font-size: 10pt;
+.team h4 {
+  font-size: var(--fs-team);
   font-weight: 650;
 }
 
-.bullets {
-  margin-top: 3pt;
-  padding-left: 0;
-  list-style: none;
+/* Metadata: dates and sublines share one style. */
+.when,
+.detail,
+.meta {
+  font-size: var(--fs-meta);
+  font-weight: 450;
+  letter-spacing: 0.01em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
 }
 
-.bullets li {
-  position: relative;
-  padding-left: 13pt;
-  margin-top: 3pt;
+.when {
+  white-space: nowrap;
+}
+
+/* Rhythm inside an entry. */
+.entry-head + *,
+.bullets li + li {
+  margin-top: var(--sp-2);
+}
+
+.entry-head + .detail {
+  margin-top: var(--sp-1);
+}
+
+.team + .team {
+  margin-top: var(--sp-3);
+}
+
+/* ── Honors: two-up, so short entries don't cost a column ─
+   Subgrid puts both honors on shared rows: the titles share a last
+   baseline (a one-line title sits level with the last line of a
+   two-line one, right above its own subline), and the sublines and
+   descriptions start on the same line across both columns. */
+.honors .section-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: var(--rail-gap);
+  row-gap: 0;
+}
+
+.honor {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+
+.honor > h3 {
+  /* Bottom-aligned: both titles share a line height, so this puts them
+     on a shared last baseline, and the label beside the section still
+     takes its baseline from the first line of the first title. */
+  align-self: end;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.honor .meta {
+  margin-top: var(--sp-1);
+}
+
+.honor-desc {
+  margin-top: var(--sp-2);
   color: var(--ink-muted);
-}
-
-.bullets li::before {
-  content: '◆';
-  position: absolute;
-  left: 1pt;
-  top: 0.16em;
-  font-size: 5pt;
-  color: var(--accent);
-  opacity: 0.75;
 }
 
 /* ── Skills ────────────────────────────────────────────── */
 .skills dl {
   display: grid;
   grid-template-columns: max-content 1fr;
-  column-gap: 16pt;
-  row-gap: 5pt;
+  align-items: baseline;
+  column-gap: var(--sp-4);
+  row-gap: var(--sp-2);
 }
 
 .skills dt {
-  font-weight: 640;
-  font-size: 9.25pt;
+  font-weight: 620;
 }
 
 .skills dd {
   color: var(--ink-muted);
-}
-
-.skills .sep {
-  color: var(--accent);
-  font-size: 5pt;
-  vertical-align: 0.22em;
-  margin: 0 0.85em;
-  opacity: 0.75;
-}
-
-/* ── Education ─────────────────────────────────────────── */
-.education .edu-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.education .edu-row + .edu-row {
-  margin-top: 5pt;
-}
-
-.education .degree {
-  font-family: var(--serif);
-  font-size: 10.25pt;
-  font-weight: 600;
-}
-
-.education .school {
-  color: var(--ink-muted);
-}
-
-.education .detail {
-  color: var(--ink-faint);
-  font-size: 8.75pt;
-  display: block;
-  margin-top: 1pt;
-}
-
-.education .sep {
-  color: var(--accent);
-  font-size: 5pt;
-  vertical-align: 0.22em;
-  margin: 0 0.6em;
-  opacity: 0.75;
-}
-
-/* ── Honors: two-up, so short entries don't cost a column ─ */
-.honors .section-body {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto auto;
-  column-gap: 22pt;
-}
-
-/* Subgrid keeps title / subtitle / description on shared baselines
-   even when one title wraps and the other doesn't. */
-.honor {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
-  align-content: start;
-}
-
-.honor-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.honor h4 {
-  font-family: var(--serif);
-  font-size: 9.75pt;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.honor-sub {
-  font-size: 7.25pt;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--accent);
-  opacity: 0.85;
-  margin-top: 1.5pt;
-}
-
-.honor-sub .sep {
-  font-size: 5pt;
-  vertical-align: 0.2em;
-  margin: 0 0.5em;
-}
-
-.honor-desc {
-  color: var(--ink-muted);
-  margin-top: 2pt;
 }
 
 /* ── Screen-only download button ───────────────────────── */
@@ -400,6 +420,12 @@ section > h2 {
   box-shadow:
     0 2px 6px rgb(140 0 18 / 0.28),
     0 10px 24px rgb(140 0 18 / 0.28);
+}
+
+.pdf-link:hover {
+  box-shadow:
+    0 3px 8px rgb(140 0 18 / 0.32),
+    0 16px 32px rgb(140 0 18 / 0.34);
 }
 
 .dl-icon {
@@ -428,87 +454,112 @@ section > h2 {
   }
 }
 
-/* ── Narrow screens: rail collapses ────────────────────── */
+/* ── Narrow screens: the rail collapses, labels sit above ─ */
 @media screen and (max-width: 900px) {
   .sheet {
     zoom: 1.3;
     max-width: none;
-    padding: 2rem 0.95rem 4.5rem;
-  }
-
-  .masthead {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-  }
-
-  .contacts {
-    text-align: left;
+    padding: 2rem 1rem 4.5rem;
   }
 
   section {
     grid-template-columns: 1fr;
-    row-gap: 6pt;
+    row-gap: var(--sp-3);
   }
 
+  /* Each skill group becomes a small entry: name, then its items. */
   .skills dl {
     grid-template-columns: 1fr;
-    row-gap: 2pt;
+    row-gap: 0;
   }
 
-  .skills dd {
-    margin-bottom: 5pt;
+  .skills dd + dt {
+    margin-top: var(--sp-3);
   }
 
-  /* Two-up honors are too cramped to stack side by side on a phone. */
+  /* Two-up honors are too cramped side by side on a phone. */
   .honors .section-body {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--sp-3);
   }
 
   .honor {
     display: block;
   }
-
-  .honor + .honor {
-    margin-top: 9pt;
-  }
 }
 
-/* ── Phones: shrink the display type, stack the head rows ──
+/* ── Phones: stack the masthead and the head rows ─────────
    At print scale the masthead and the date-aligned head rows
-   assume a page-width column; on a phone they have to reflow or
-   they run off the side. */
+   assume a page-width column; on a phone they reflow. */
 @media screen and (max-width: 640px) {
   .sheet {
     zoom: 1.22;
-    padding: 1.75rem 0.9rem 4.5rem;
+    /* Room at the end so the last line clears the floating button. */
+    padding: 2rem 1rem 4.5rem;
+  }
+
+  .masthead {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   .masthead h1 {
     font-size: 19.5pt;
   }
 
-  .masthead .role {
-    white-space: normal;
-    font-size: 7.5pt;
-    letter-spacing: 0.11em;
-    line-height: 1.6;
+  /* The contacts continue the facts line, at the same line spacing. */
+  .contacts {
+    display: flex;
+    margin-inline-start: calc(-1 * var(--sep-w));
+    clip-path: inset(-1em -1em -1em calc(var(--sep-w) - var(--mark-gap) + 1pt));
+    text-align: left;
   }
 
-  .job-head,
-  .team-head,
-  .education .edu-row {
+  .contacts > li {
+    padding-inline-start: var(--sep-w);
+  }
+
+  .contacts > li::before {
+    display: inline-block;
+  }
+
+  .contact-site {
+    display: block;
+  }
+
+  .fact-site {
+    display: none;
+  }
+
+  .entry-head {
     flex-direction: column;
     align-items: flex-start;
-    gap: 0;
+    row-gap: var(--sp-1);
   }
 
-  .job-head h3 {
+  .job .org {
     font-size: 11.5pt;
   }
 
-  .education .edu-row + .edu-row {
-    margin-top: 7pt;
+  /* A degree's detail line describes the school, so it stays with the
+     school; the date follows, as it does in every other stacked entry. */
+  .edu {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--sp-1);
+  }
+
+  .edu .entry-head {
+    display: contents;
+  }
+
+  .edu .when {
+    order: 1;
+  }
+
+  .edu .detail {
+    margin-top: 0;
   }
 }
 
@@ -538,7 +589,8 @@ section > h2 {
     background: #fff;
   }
 
-  .pdf-link {
+  .pdf-link,
+  .contact-site {
     display: none;
   }
 }
@@ -547,12 +599,9 @@ section > h2 {
    Web polish & motion.
 
    Everything below is scoped to `screen`, so the printed page
-   and the generated PDF are byte-identical to what they were
-   before any of it existed. Motion additionally sits behind
-   `prefers-reduced-motion: no-preference` — which means the
-   elements have no animation (and so no starting opacity: 0)
-   when motion is reduced, rather than being animated to a
-   visible state. Nothing can render blank.
+   and the generated PDF are unaffected. Motion additionally
+   sits behind `prefers-reduced-motion: no-preference`, so when
+   motion is reduced nothing starts at opacity: 0.
    ═══════════════════════════════════════════════════════════ */
 
 @media screen {
@@ -567,6 +616,7 @@ section > h2 {
   a {
     transition:
       background-color 160ms ease,
+      box-shadow 160ms ease,
       color 160ms ease;
   }
 
@@ -588,9 +638,6 @@ section > h2 {
   .pdf-link:hover {
     background: var(--accent-deep);
     transform: translateY(-3px);
-    box-shadow:
-      0 3px 8px rgb(140 0 18 / 0.32),
-      0 16px 32px rgb(140 0 18 / 0.34);
   }
 
   .pdf-link:active {
@@ -609,6 +656,8 @@ section > h2 {
   }
 }
 
+/* One entrance: the page settles in and the red rule draws itself
+   under the name. Sections don't each animate on their own. */
 @media screen and (prefers-reduced-motion: no-preference) {
   @keyframes sheet-in {
     from {
@@ -617,15 +666,8 @@ section > h2 {
     }
   }
 
-  @keyframes rise-in {
-    from {
-      opacity: 0;
-      transform: translateY(9px);
-    }
-  }
-
-  /* The red rule draws itself in: a sheet-coloured cover retracts
-     to the right, revealing the border underneath. */
+  /* A sheet-coloured cover retracts to the right, revealing the
+     border underneath. */
   @keyframes unveil {
     to {
       transform: scaleX(0);
@@ -636,15 +678,8 @@ section > h2 {
     animation: sheet-in 620ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
   }
 
-  .masthead,
-  section,
-  .pdf-link {
-    animation: rise-in 560ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
-  }
-
   .masthead {
     position: relative;
-    animation-delay: 90ms;
   }
 
   .masthead::after {
@@ -656,23 +691,14 @@ section > h2 {
     height: 2pt;
     background: var(--sheet);
     transform-origin: right;
-    animation: unveil 900ms cubic-bezier(0.2, 0.7, 0.3, 1) 420ms both;
+    animation: unveil 900ms cubic-bezier(0.2, 0.7, 0.3, 1) 320ms both;
   }
-
-  /* Each section follows the one above it. */
-  section:nth-of-type(1) { animation-delay: 200ms; }
-  section:nth-of-type(2) { animation-delay: 270ms; }
-  section:nth-of-type(3) { animation-delay: 340ms; }
-  section:nth-of-type(4) { animation-delay: 410ms; }
-  section:nth-of-type(5) { animation-delay: 480ms; }
-  section:nth-of-type(n + 6) { animation-delay: 550ms; }
 
   .pdf-link {
-    animation-delay: 700ms;
+    animation: sheet-in 560ms cubic-bezier(0.2, 0.7, 0.3, 1) 600ms both;
   }
 
-  /* A slow, occasional bob — enough life to draw the eye back to it
-     without ever becoming a distraction. */
+  /* A slow, occasional bob that draws the eye back to the button. */
   @keyframes arrow-bob {
     0%,
     82%,

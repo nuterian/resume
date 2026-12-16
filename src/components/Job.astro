@@ -6,13 +6,15 @@ interface Props {
 }
 
 const { job } = Astro.props;
+
+// "Google · YouTube" is one name in the data, but on the page its parts are
+// separated by the same diamond as everything else.
+const orgParts = job.company.split(/\s+·\s+/);
 ---
 
-<article class="job">
-  <div class="job-head">
-    <h3>
-      {job.company}<span class="sep">·</span><span class="role">{job.role}</span>
-    </h3>
+<article class="entry job">
+  <div class="entry-head">
+    <h3 class="seq">{orgParts.map((part) => <span class="org">{part}</span>)}<span class="role">{job.role}</span></h3>
     <span class="when">{job.period}</span>
   </div>
   {
@@ -27,11 +29,11 @@ const { job } = Astro.props;
   {
     job.teams?.map((team) => (
       <div class="team">
-        <div class="team-head">
+        <div class="entry-head">
           <h4>{team.name}</h4>
           <span class="when">{team.period}</span>
         </div>
-        {team.blurb && <p>{team.blurb}</p>}
+        {team.blurb && <p class="team-blurb">{team.blurb}</p>}
         <ul class="bullets">
           {team.bullets.map((bullet) => (
             <li set:html={bullet} />

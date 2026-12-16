@@ -99,22 +99,19 @@ const jsonLd = {
   <body>
     <main class="sheet">
       <header class="masthead">
-        <div>
+        <div class="identity">
           <h1><strong>{firstName}</strong> {restName.join(' ')}</h1>
-          <p class="role">
-            {resume.title}<span class="sep">◆</span>{resume.location}<span
-              class="sep">◆</span
-            ><a class="role-site" href={resume.website.href}>{resume.website.label}</a>
+          <p class="facts seq">
+            <span>{resume.title}</span><span>{resume.location}</span><span class="fact-site"
+              ><a href={resume.website.href}>{resume.website.label}</a></span
+            >
           </p>
         </div>
-        <ul class="contacts">
-          {
-            resume.contacts.map((contact) => (
-              <li>
-                <a href={contact.href}>{contact.label}</a>
-              </li>
-            ))
-          }
+        {/* On a phone the masthead stacks, and the links regroup into a row of
+            their own: the site moves down beside the contacts. */}
+        <ul class="contacts seq">
+          <li class="contact-site"><a href={resume.website.href}>{resume.website.label}</a></li>
+          {resume.contacts.map((contact) => <li><a href={contact.href}>{contact.label}</a></li>)}
         </ul>
       </header>
 
@@ -122,7 +119,7 @@ const jsonLd = {
         <p>{resume.summary}</p>
       </Section>
 
-      <Section title="Experience">
+      <Section title="Experience" class="experience">
         {resume.experience.map((job) => <Job job={job} />)}
       </Section>
 
@@ -132,12 +129,9 @@ const jsonLd = {
             resume.skills.map((skillGroup) => (
               <>
                 <dt>{skillGroup.group}</dt>
-                <dd>
-                  {skillGroup.items.map((item, i) => (
-                    <>
-                      {i > 0 && <span class="sep">◆</span>}
-                      {item}
-                    </>
+                <dd class="seq">
+                  {skillGroup.items.map((item) => (
+                    <span>{item}</span>
                   ))}
                 </dd>
               </>
@@ -149,14 +143,12 @@ const jsonLd = {
       <Section title="Education" class="education">
         {
           resume.education.map((edu) => (
-            <div class="edu-row">
-              <span>
-                <span class="degree">{edu.degree}</span>
-                <span class="sep">◆</span>
-                <span class="school">{edu.school}</span>
-                {edu.detail && <span class="detail">{edu.detail}</span>}
-              </span>
-              <span class="when">{edu.period}</span>
+            <div class="entry edu">
+              <div class="entry-head">
+                <h3 class="seq"><span class="org">{edu.degree}</span><span class="role">{edu.school}</span></h3>
+                <span class="when">{edu.period}</span>
+              </div>
+              {edu.detail && <p class="detail">{edu.detail}</p>}
             </div>
           ))
         }
@@ -166,13 +158,9 @@ const jsonLd = {
         resume.honors.length > 0 && (
           <Section title="Honors" class="honors">
             {resume.honors.map((honor) => (
-              <div class="honor">
-                <h4>{honor.title}</h4>
-                <p class="honor-sub">
-                  {honor.subtitle}
-                  <span class="sep">◆</span>
-                  {honor.period}
-                </p>
+              <div class="entry honor">
+                <h3 class="org">{honor.title}</h3>
+                <p class="meta seq"><span>{honor.subtitle}</span><span>{honor.period}</span></p>
                 <p class="honor-desc">{honor.description}</p>
               </div>
             ))}
